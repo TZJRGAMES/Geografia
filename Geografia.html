@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Novy Zeland a Oceania</title>
+<meta name="claude:search" content="Jednoduchý slovenský geografický kvíz pre 9. ročník o Oceánii a Novom Zélande. Pri každom spustení sa vyberie 20 náhodných otázok zo 60 (doplň, pravda alebo nepravda, vyber správnu) a na konci je vyhodnotenie so známkou. Čistá, jednoduchá stránka bez ozdôb.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#ffffffd7; --text:#1a1a1a; --muted:#666666; --line:#c8c8c8;
+  --ok:#1a7f3c; --okbg:#e6f4ea; --bad:#b3261e; --badbg:#fce8e6; --hover:#cfcfcf;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1b1b1b; --text:#ececec; --muted:#a0a0a0; --line:#444444;
+    --ok:#6fd48f; --okbg:#1d3326; --bad:#ff8a80; --badbg:#3a1f1d; --hover:#2a2a2a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1b1b1b; --text:#ececec; --muted:#a0a0a0; --line:#444444;
+  --ok:#6fd48f; --okbg:#1d3326; --bad:#ff8a80; --badbg:#3a1f1d; --hover:#2a2a2a;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:17px;line-height:1.5;padding:20px 16px 40px}
+main{max-width:600px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.15rem;margin:0 0 14px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.hidden{display:none}
+button{font:inherit;cursor:pointer}
+.btn{background:transparent;color:var(--text);border:1px solid var(--text);border-radius:4px;padding:8px 18px;margin-top:12px}
+.btn:hover{background:var(--hover)}
+.btn:focus-visible,.opt:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+.top{display:flex;justify-content:space-between;color:var(--muted);font-size:.95rem;margin-bottom:6px}
+.bar{height:4px;background:var(--line);margin-bottom:18px}
+.bar div{height:100%;width:0;background:var(--text);transition:width .2s}
+.opt{display:block;width:100%;text-align:left;background:transparent;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:10px 12px;margin:0 0 8px}
+.opt:hover:not(:disabled){background:var(--hover)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt:disabled{cursor:default;color:var(--text)}
+#msg{min-height:1.5em;margin:10px 0 0}
+.big{font-size:2rem;font-weight:bold;margin:0 0 10px}
+.mark{font-weight:bold}
+.err{margin:0 0 14px;padding-left:10px;border-left:3px solid var(--line)}
+.err b{color:var(--ok)}
+html{-webkit-text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;font-size:18px;padding:16px 14px 32px;-webkit-tap-highlight-color:transparent}
+h2{font-size:1.2rem;line-height:1.4}
+.btn,.opt{touch-action:manipulation}
+.btn{display:block;width:100%;min-height:52px;font-size:1.05rem;padding:12px 18px;margin-top:16px}
+.opt{min-height:52px;font-size:1.05rem;padding:14px;margin-bottom:10px}
+.bar{height:6px}
+.btn:active,.opt:active:not(:disabled){background:var(--hover)}
+@media (hover:none){.btn:hover{background:transparent}.opt:hover:not(:disabled){background:transparent}.btn:active,.opt:active:not(:disabled){background:var(--hover)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Novy Zeland a Oceania</h1>
+
+  <section id="start">
+    <p>20 otazok</p>
+    <button class="btn" id="go">Start</button>
+  </section>
+
+  <section id="quiz" class="hidden">
+    <div class="top"><span id="cnt"></span><span id="sc"></span></div>
+    <div class="bar"><div id="fill"></div></div>
+    <h2 id="q"></h2>
+    <div id="opts"></div>
+    <div id="msg" role="status"></div>
+    <button class="btn hidden" id="next">Dalej</button>
+  </section>
+
+  <section id="end" class="hidden">
+    <h2>Vysledok</h2>
+    <p class="big" id="score"></p>
+    <p>%score: <b id="pct"></b></p>
+    <p>%znamka: <span class="mark" id="mark"></span></p>
+    <p id="verdict"></p>
+    <div id="errs"></div>
+    <button class="btn" id="again">Skusit znova</button>
+  </section>
+</main>
+
+<script>
+// otázka | správna | zlá | zlá | zlá
+var RAW = [
+"Doplň: Najväčšie ostrovy Oceánie (napr. Nová Guinea) nazývame ___ ostrovy.|pevninové|sopečné|koralové|ľadovcové",
+"Nová Guinea je ___ najväčší ostrov sveta.|druhý|prvý|tretí|piaty",
+"Pravda alebo nepravda? Nová Guinea je pevninový ostrov.|Pravda|Nepravda",
+"Sopečné ostrovy vznikli:|preniknutím žeravej magmy na zemský povrch|činnosťou koralov|oddelením od pevniny|usadzovaním piesku",
+"Ktorý ostrov NIE JE sopečný?|Tuvalu|Havaj|Tahiti|Samoa",
+"Doplň: Havajské ostrovy a Fidži sú ostrovy ___.|sopečné|koralové|pevninové|ľadové",
+"Koralové ostrovy vytvorili:|koraly, machovky a vápnité riasy|sopky|ľadovce|rieky",
+"Pravda alebo nepravda? Koralové ostrovy vysoko vyčnievajú nad morskú hladinu.|Nepravda|Pravda",
+"Koralové ostrovy sú napríklad:|Kiribati a Tuvalu|Havaj a Samoa|Nová Guinea a Nová Kaledónia|Tahiti a Fidži",
+"Koraly žijú v ___ vode v menších hĺbkach.|teplej a pokojnej|studenej a rozbúrenej|sladkej|ľadovej",
+"Doplň: Koralová stavba, ktorá má uprostred plytkú lagúnu, sa volá ___.|atol|fjord|prieliv|priekopa",
+"Lagúna uprostred atolu je hlboká približne:|30 – 50 m|3 – 5 m|300 m|3 000 m",
+"Oceánia je spoločný názov pre ostrovy a súostrovia v:|Tichom oceáne|Atlantickom oceáne|Indickom oceáne|Severnom ľadovom oceáne",
+"Priraď význam: Melanézia =|čierne ostrovy|malé ostrovy|veľa ostrovov|sopečné ostrovy",
+"Priraď význam: Mikronézia =|malé ostrovy|čierne ostrovy|veľa ostrovov|koralové ostrovy",
+"Priraď význam: Polynézia =|veľa ostrovov|malé ostrovy|čierne ostrovy|ľadové ostrovy",
+"Prečo sa Melanézii hovorí „čierne ostrovy“?|Podľa tmavej farby zalesnených ostrovov a pleti obyvateľov|Podľa čierneho piesku|Podľa sopečného popola|Podľa tmavej vody",
+"Ktorý štát NEPATRÍ do Melanézie?|Palau|Fidži|Nová Kaledónia|Šalamúnove ostrovy",
+"Pravda alebo nepravda? Nová Kaledónia patrí do Melanézie.|Pravda|Nepravda",
+"Západná časť Novej Guiney je súčasťou:|Indonézie|Papuy-Novej Guiney|Austrálie|Filipín",
+"Východná časť Novej Guiney je súčasťou:|Papuy-Novej Guiney|Indonézie|Austrálie|Filipín",
+"Ostrovy Mikronézie sú pôvodu:|koralového a sopečného|ľadovcového|len pevninového|riečneho",
+"Vojenské základne USA v Mikronézii sú na:|Guame a Wake|Fidži|Samoe|Tahiti",
+"Na atole Bikini (Marshallove ostrovy) sa robili:|jadrové pokusy|olympijské hry|ťažba ropy|prieskumy koralov",
+"S ktorým ostrovom súvisí Marianska priekopa?|Severné Mariány|Havaj|Samoa|Fidži",
+"Ktorý štát patrí do Mikronézie?|Nauru|Fidži|Samoa|Nová Kaledónia",
+"Ktorý z týchto patrí do Mikronézie?|Palau|Cookove ostrovy|Havaj|Šalamúnove ostrovy",
+"Polynézia má približne ___ ostrovov.|1 000|100|10 000|10",
+"Ktorý ostrov patrí do Polynézie?|Veľkonočný ostrov|Guam|Nauru|Nová Guinea",
+"Pravda alebo nepravda? Samoa a Cookove ostrovy patria do Polynézie.|Pravda|Nepravda",
+"Francúzska Polynézia patrí do:|Polynézie|Melanézie|Mikronézie|Antarktídy",
+"Nový Zéland je súčasťou:|Polynézie|Melanézie|Mikronézie|Austrálie",
+"Najvyspelejší štát Polynézie je:|Nový Zéland|Samoa|Cookove ostrovy|Nauru",
+"Nový Zéland tvoria:|Severný a Južný ostrov|Západný a Východný ostrov|Havajský a Južný ostrov|Len jeden ostrov",
+"Severný a Južný ostrov Nového Zélandu oddeľuje:|Cookov prieliv|Beringov prieliv|Gibraltársky prieliv|Panamský prieplav",
+"Doplň: Na Južnom ostrove sú ľadovcové zálivy, tzv. ___, a vysoké hory.|fjordy|atoly|lagúny|delty",
+"Vysoké hory na Južnom ostrove Nového Zélandu sú:|Južné Alpy|Himaláje|Andy|Karpaty",
+"Pre Severný ostrov Nového Zélandu sú typické:|sopky a horúce pramene|fjordy a ľadovce|koralové atoly|púšte",
+"Hlavné mesto Nového Zélandu je:|Wellington|Auckland|Honolulu|Sydney",
+"Najväčšie mesto Nového Zélandu je:|Auckland|Wellington|Honolulu|Canberra",
+"Pravda alebo nepravda? Hlavné mesto Nového Zélandu je Auckland.|Nepravda|Pravda",
+"Pôvodní obyvatelia Nového Zélandu sú:|Maori|Aboriginci|Inuiti|Indiáni",
+"Okrem Maorov tu žijú najmä potomkovia:|európskych prisťahovalcov|Indiánov|Inuitov|Číňanov",
+"Haka je:|tanec Maorov|maorské jedlo|ostrov|hudobný nástroj",
+"Na Novom Zélande sa rozvíja:|chov oviec, potravinársky, textilný a ťažobný priemysel|pestovanie ryže|automobilový priemysel|rybolov v púšti",
+"Havajské ostrovy sú súčasťou:|USA|Austrálie|Japonska|Nového Zélandu",
+"Hlavné mesto Havajských ostrovov je:|Honolulu|Auckland|Wellington|Guam",
+"Honolulu leží na ostrove:|Oahu|Guam|Wake|Tahiti",
+"Pearl Harbour sa nachádza na:|Havajských ostrovoch|Novom Zélande|Fidži|Guame",
+"Mauna Kea je:|sopka na Havaji|ostrov pri Novom Zélande|prieliv|mesto na Fidži",
+"Obyvatelia Havaja pracujú najmä v službách spojených s:|cestovným ruchom|ťažbou rúd|chovom oviec|ťažkým priemyslom",
+"Podnebie Oceánie je:|tropické vlhké až subtropické|mierne|polárne|púštne",
+"Pravda alebo nepravda? V Oceánii teplota neklesá pod 20 °C.|Pravda|Nepravda",
+"Pre Oceániu sú časté:|tropické búrky a tajfúny|silné mrazy|snehové búrky|dlhé sucho",
+"Podnebie Nového Zélandu je:|mierne|tropické|polárne|púštne",
+"Doplň: Priemerná teplota na Severnom ostrove NZ je 15 °C a na Južnom ___.|9 °C|20 °C|5 °C|15 °C",
+"Pravda alebo nepravda? Na Novom Zélande sneží vo vyšších polohách.|Pravda|Nepravda",
+"Pre Oceániu je typické rastlinstvo:|palmy, chlebovníky, mangrovové porasty|ihličnaté lesy|kaktusy|tundra",
+"Čo v Oceánii chýba?|veľké suchozemské cicavce|vtáky|ryby|hmyz",
+"Ktorý vták patrí k pôvodným druhom Nového Zélandu?|kivi|pštros|kondor|tučniak cisársky",
+"Pri pobreží Nového Zélandu žijú:|tučniaky, uškatce, delfíny, veľryby|tigre a levy|medvede|zebry",
+"Pravda alebo nepravda? Na Novom Zélande žijú hady.|Nepravda|Pravda"
+];
+var QS = RAW.map(function(r){var p=r.split("|");return {q:p[0],ok:p[1],all:p.slice(1)};});
+var N = 20, cur, idx, score, wrong, locked;
+function $(id){return document.getElementById(id);}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function show(id){["start","quiz","end"].forEach(function(s){$(s).classList.toggle("hidden",s!==id);});}
+function start(){cur=shuffle(QS).slice(0,N);idx=0;score=0;wrong=[];show("quiz");ask();}
+function ask(){
+  locked=false;window.scrollTo(0,0);var it=cur[idx];
+  $("cnt").textContent="Otázka "+(idx+1)+" z "+N;
+  $("sc").textContent="Body: "+score;
+  $("fill").style.width=(idx/N*100)+"%";
+  $("q").textContent=(idx+1)+". "+it.q;
+  $("msg").textContent="";$("next").classList.add("hidden");
+  var box=$("opts");box.innerHTML="";
+  var opts=it.all.length===2?it.all.slice().sort():shuffle(it.all);
+  if(it.all.length===2)opts=["Pravda","Nepravda"];
+  opts.forEach(function(t){var b=document.createElement("button");b.className="opt";b.textContent=t;b.onclick=function(){pick(b,t);};box.appendChild(b);});
+}
+function pick(btn,t){
+  if(locked)return;locked=true;var it=cur[idx];
+  var all=$("opts").querySelectorAll(".opt");
+  for(var i=0;i<all.length;i++){all[i].disabled=true;if(all[i].textContent===it.ok)all[i].classList.add("ok");}
+  if(t===it.ok){score++;$("msg").textContent="Správne.";}
+  else{btn.classList.add("bad");$("msg").textContent="Nesprávne. Správna odpoveď je zvýraznená.";wrong.push({q:it.q,mine:t,ok:it.ok});}
+  $("sc").textContent="Body: "+score;
+  $("next").textContent=idx===N-1?"Zobraziť výsledok":"Ďalej";
+  $("next").classList.remove("hidden");$("next").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function finish(){
+  show("end");
+  var m=score>=18?1:score>=15?2:score>=10?3:score>=6?4:5;
+  var t=["","Okk, tak na jednotku tipujem.","skoro dobre.","Co si sa neucila???","Neverii, ze az tak zle si napisala","5."][m];
+  $("score").textContent=score+" / "+N;
+  $("pct").textContent=Math.round(score/N*100)+" %";
+  $("mark").textContent=m;$("verdict").textContent=t;
+  var e=$("errs");e.innerHTML="";
+  if(wrong.length){
+    var h=document.createElement("h2");h.textContent="Odpovede kt. si mala zle:";e.appendChild(h);
+    wrong.forEach(function(w){
+      var d=document.createElement("div");d.className="err";
+      var a=document.createElement("div");a.textContent=w.q;a.style.fontWeight="bold";
+      var b=document.createElement("div");b.textContent="Tvoja odpoved: "+w.mine;
+      var c=document.createElement("div");c.innerHTML="Spravne: <b></b>";c.querySelector("b").textContent=w.ok;
+      d.appendChild(a);d.appendChild(b);d.appendChild(c);e.appendChild(d);
+    });
+  }else{var g=document.createElement("p");g.textContent="OMGGGGG, Jednotku mas.";e.appendChild(g);}
+  window.scrollTo(0,0);
+}
+$("go").onclick=start;
+$("next").onclick=function(){idx++;if(idx<N)ask();else finish();};
+$("again").onclick=start;
+</script>
+</body>
+</html>
