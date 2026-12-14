@@ -177,16 +177,16 @@ function pick(btn,t){
   if(locked)return;locked=true;var it=cur[idx];
   var all=$("opts").querySelectorAll(".opt");
   for(var i=0;i<all.length;i++){all[i].disabled=true;if(all[i].textContent===it.ok)all[i].classList.add("ok");}
-  if(t===it.ok){score++;$("msg").textContent="Správne.";}
-  else{btn.classList.add("bad");$("msg").textContent="Nesprávne. Správna odpoveď je zvýraznená.";wrong.push({q:it.q,mine:t,ok:it.ok});}
+  if(t===it.ok){score++;$("msg").textContent="Dobree.";}
+  else{btn.classList.add("bad");$("msg").textContent="Zle.";wrong.push({q:it.q,mine:t,ok:it.ok});}
   $("sc").textContent="Body: "+score;
-  $("next").textContent=idx===N-1?"Zobraziť výsledok":"Ďalej";
+  $("next").textContent=idx===N-1?"Zobraziť výsledok":"Dalej";
   $("next").classList.remove("hidden");$("next").scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 function finish(){
   show("end");
   var m=score>=18?1:score>=15?2:score>=10?3:score>=6?4:5;
-  var t=["","Okk, tak na jednotku tipujem.","skoro dobre.","Co si sa neucila???","Neverii, ze az tak zle si napisala","5."][m];
+  var t=["","Jednotku mas 100%.","skoro dobre.","Co si sa neucila???","Neveriim, ze az tak zle si napisala","5."][m];
   $("score").textContent=score+" / "+N;
   $("pct").textContent=Math.round(score/N*100)+" %";
   $("mark").textContent=m;$("verdict").textContent=t;
